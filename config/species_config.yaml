@@ -1,0 +1,18 @@
+cohort:
+  host: "Homo sapiens"
+  countries: [Bangladesh, India, Pakistan, Nepal, "Sri Lanka"]
+species:
+  Ecoli:
+    taxid: 562
+    amrfinder_organism: Escherichia
+    min_length: 4500000
+    max_length: 5600000
+    max_contigs: 300
+    min_n50: 30000
+  Saureus:
+    taxid: 1280
+    amrfinder_organism: Staphylococcus_aureus
+    min_length: 2600000
+    max_length: 3100000
+    max_contigs: 150
+    min_n50: 30000

@@ -14,6 +14,8 @@ import pandas as pd
 MDR_MIN_CLASSES = 3                      # >=3 antimicrobial classes = MDR
 EXCLUDE_AMR_CLASSES = {"EFFLUX"}         # not a drug class
 EXCLUDE_AMR_SYMBOL_PREFIX = ("blaEC",)   # intrinsic chromosomal E. coli ampC
+# intrinsic efflux genes / regulators of beta-lactam genes (not resistance by themselves)
+EXCLUDE_AMR_SYMBOLS = {"mepA", "tet(38)", "blaI", "blaR1", "mecR1", "mecI"}
 # biofilm-associated gene names looked for in VFDB / custom-panel hits
 BIOFILM_PATTERN = re.compile(
     r"^(fim[A-Z]|csg[A-Z]|pga[A-D]|bcs[A-Z]|flu|agn43|ica[A-D]|bap|"
@@ -37,7 +39,7 @@ def read_abricate(path):
 def amr_classes(df):
     classes = set()
     for _, r in df.iterrows():
-        if r["Element symbol"].startswith(EXCLUDE_AMR_SYMBOL_PREFIX):
+        if r["Element symbol"] in EXCLUDE_AMR_SYMBOLS or r["Element symbol"].startswith(EXCLUDE_AMR_SYMBOL_PREFIX):
             continue
         for c in re.split(r"[/;]", r["Class"]):
             c = c.strip()
