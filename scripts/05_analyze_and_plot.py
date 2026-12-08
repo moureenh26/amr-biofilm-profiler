@@ -134,15 +134,15 @@ def heatmap(sp, iso, bio, out):
     data = bio.loc[iso.index, cols]
     rc = pd.DataFrame({"Country": iso["country"].map(COUNTRY_COLORS).fillna("#bbbbbb"),
                        "MDR": iso["MDR"].map({1: INK, 0: "#dddddd"})}, index=iso.index)
-    g = sns.clustermap(data, cmap=matplotlib.colors.ListedColormap(["#eeeeee", BLUE]),
+    g = sns.clustermap(data, cmap=matplotlib.colors.ListedColormap(["#eeeeee", "#4a3aa7"]),
                        method="average", metric="hamming", row_colors=rc, cbar_pos=None,
                        figsize=(max(5, .45 * len(cols) + 3), 8), yticklabels=False,
                        linewidths=0, dendrogram_ratio=(.12, .08), vmin=0, vmax=1)
     g.ax_heatmap.set_ylabel(f"{SPECIES_LABEL[sp]} isolates (n={len(iso)})", color=INK2)
     g.ax_heatmap.tick_params(axis="x", labelsize=8, colors=INK2)
     handles = [Patch(color=c, label=k) for k, c in COUNTRY_COLORS.items() if k in set(iso["country"])]
-    handles += [Patch(color=INK, label="MDR (>=3 classes)"), Patch(color="#dddddd", label="Not MDR"),
-                Patch(color=BLUE, label="Gene present"), Patch(color="#eeeeee", label="Gene absent")]
+    handles += [Patch(color=INK, label="MDR (≥3 classes)"), Patch(color="#dddddd", label="Not MDR"),
+                Patch(color="#4a3aa7", label="Gene present"), Patch(color="#eeeeee", label="Gene absent")]
     g.ax_heatmap.legend(handles=handles, loc="upper left", bbox_to_anchor=(1.02, 1.0), frameon=False, fontsize=8)
     g.savefig(out, dpi=300, bbox_inches="tight", facecolor="white")
     plt.close(g.fig)
@@ -155,9 +155,9 @@ def summary_plot(iso, bio, ncl, out):
     if not sps:
         print("  (summary plot skipped: no variable biofilm genes)")
         return
-    fig, axes = plt.subplots(1, len(sps), figsize=(3 + 1.1 * sum(len(sets[s]) for s in sps), 4.2),
-                             gridspec_kw={"width_ratios": [len(sets[s]) + 1 for s in sps]}, squeeze=False)
-    for ax, sp in zip(axes[0], sps):
+    fig, axes = plt.subplots(len(sps), 1, figsize=(9, 3.8 * len(sps)),
+                             squeeze=False)
+    for ax, sp in zip(axes[:, 0], sps):
         sub = iso[iso["species"] == sp]
         high = sub["n_amr_classes"] > sub["n_amr_classes"].median()
         genes, x, w = sets[sp], np.arange(len(sets[sp])), 0.38
@@ -177,8 +177,9 @@ def summary_plot(iso, bio, ncl, out):
         style(ax)
         ax.legend(frameon=False, fontsize=8, loc="upper left", ncol=1)
     fig.text(0.01, 0.005, "Split at the species median number of drug classes. * = FDR < 0.05 "
-             "(Mann-Whitney, resistance-class count by gene carriage).", fontsize=7, color=INK2)
-    fig.tight_layout(rect=(0, .03, 1, 1))
+             "(Mann-Whitney, resistance-class count by gene carriage).\n"
+             "Pooled isolates; not adjusted for sequence type.", fontsize=7, color=INK2)
+    fig.tight_layout(rect=(0, .05, 1, 1))
     fig.savefig(out, dpi=300, facecolor="white")
     plt.close(fig)
 
